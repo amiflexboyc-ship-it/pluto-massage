@@ -1,0 +1,156 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #f7f5ef;
+  --color-cream-deep: #efede5;
+  --color-forest: #263e35;
+  --color-sage: #dce5d8;
+  --color-sand: #e2bb79;
+  --color-ink: #26332d;
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+  background: var(--color-cream);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+  margin: 0;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+::selection {
+  color: var(--color-forest);
+  background: var(--color-sand);
+}
+
+.site-container {
+  width: min(100% - 3rem, 1180px);
+  margin-inline: auto;
+}
+
+.section-space {
+  padding-block: 5.5rem;
+}
+
+.eyebrow {
+  color: #777e6f;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.section-heading {
+  color: var(--color-forest);
+  font-family: var(--font-display);
+  font-size: clamp(2.15rem, 4vw, 3.35rem);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+}
+
+.button {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  gap: 0.65rem;
+  border-radius: 9999px;
+  padding: 0.8rem 1.35rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.button-dark {
+  background: var(--color-forest);
+  color: white;
+}
+
+.button-dark:hover {
+  background: #1b3028;
+}
+
+.button-light {
+  background: var(--color-cream);
+  color: var(--color-forest);
+}
+
+.button-light:hover {
+  background: white;
+}
+
+.button-outline {
+  border: 1px solid rgb(38 62 53 / 25%);
+  color: var(--color-forest);
+}
+
+.button-outline:hover {
+  border-color: var(--color-forest);
+  background: rgb(38 62 53 / 5%);
+}
+
+.field-label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  color: var(--color-forest);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.form-input {
+  width: 100%;
+  border: 1px solid rgb(38 62 53 / 16%);
+  border-radius: 0.8rem;
+  background: #fbfaf7;
+  padding: 0.8rem 0.9rem;
+  color: var(--color-ink);
+  font-size: 0.875rem;
+  font-weight: 400;
+  outline: none;
+}
+
+.form-input:focus {
+  border-color: var(--color-forest);
+  box-shadow: 0 0 0 3px rgb(38 62 53 / 9%);
+}
+
+.form-input::placeholder {
+  color: rgb(38 51 45 / 40%);
+}
+
+@media (max-width: 640px) {
+  .site-container {
+    width: min(100% - 2rem, 1180px);
+  }
+
+  .section-space {
+    padding-block: 4rem;
+  }
+}
