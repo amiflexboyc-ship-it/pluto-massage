@@ -13,7 +13,7 @@ export default function Welcome() {
       <section className="relative isolate overflow-hidden bg-forest text-white">
         <img src="/images/hero-massage.jpg" alt="" className="absolute inset-0 -z-20 h-full w-full object-cover" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#15271f]/90 via-[#15271f]/70 to-[#15271f]/20" />
-        <div className="site-container grid min-h-[620px] items-center gap-12 py-20 lg:grid-cols-[1.2fr_0.8fr]">
+        <div className="site-container grid min-h-[560px] items-center gap-12 py-16 sm:min-h-[620px] sm:py-20 lg:grid-cols-[1.2fr_0.8fr]">
           <div className="max-w-2xl">
             <p className="eyebrow text-sand">Your member sanctuary</p>
             <h1 className="mt-6 font-display text-5xl leading-[1.08] tracking-tight sm:text-6xl md:text-7xl">
