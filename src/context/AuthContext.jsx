@@ -12,6 +12,8 @@ import {
   createUserWithEmailAndPassword,
   getIdTokenResult,
   onAuthStateChanged,
+  sendEmailVerification,
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signOut,
   updateProfile,
@@ -132,7 +134,10 @@ export function AuthProvider({ children }) {
       updatedAt: serverTimestamp(),
     })
 
-    return credential.user
+    await sendEmailVerification(credential.user)
+    await signOut(auth)
+
+    return cleanEmail
   }, [])
 
   // Login an existing customer.
@@ -144,6 +149,15 @@ export function AuthProvider({ children }) {
       email.trim().toLowerCase(),
       password
     )
+
+    if (!credential.user.emailVerified) {
+      await signOut(auth)
+      const verificationError = new Error(
+        'Verify your email address before signing in.'
+      )
+      verificationError.code = 'auth/email-not-verified'
+      throw verificationError
+    }
 
     const profileRef = doc(db, 'users', credential.user.uid)
     const profileSnapshot = await getDoc(profileRef)
@@ -159,6 +173,12 @@ export function AuthProvider({ children }) {
     }
 
     return credential.user
+  }, [])
+
+  // Send a Firebase password-reset email.
+  const resetPassword = useCallback(async (email) => {
+    const { auth } = requireFirebase()
+    await sendPasswordResetEmail(auth, email.trim().toLowerCase())
   }, [])
 
   // Log out customer.
@@ -216,6 +236,7 @@ export function AuthProvider({ children }) {
     authError,
     register,
     login,
+    resetPassword,
     logout,
     updateAccountProfile,
   }), [
@@ -225,6 +246,7 @@ export function AuthProvider({ children }) {
     authError,
     register,
     login,
+    resetPassword,
     logout,
     updateAccountProfile,
   ])

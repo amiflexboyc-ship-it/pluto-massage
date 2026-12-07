@@ -1,17 +1,41 @@
 
 import { useState } from 'react'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, Eye, EyeOff } from 'lucide-react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
 export default function Login() {
-  const { login, user, loading } = useAuth()
+  const { login, resetPassword, user, loading } = useAuth()
   const navigate = useNavigate()
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
+  const [resetting, setResetting] = useState(false)
+  const [resetMessage, setResetMessage] = useState('')
+
+  const getLoginErrorMessage = (loginError) => {
+    switch (loginError.code) {
+      case 'auth/invalid-credential':
+      case 'auth/user-not-found':
+      case 'auth/wrong-password':
+        return 'The email or password is incorrect.'
+      case 'auth/invalid-email':
+        return 'Enter a valid email address.'
+      case 'auth/user-disabled':
+        return 'This account has been disabled. Please contact Pluto Massage.'
+      case 'auth/too-many-requests':
+        return 'Too many attempts. Please wait a moment and try again.'
+      case 'auth/email-not-verified':
+        return 'Verify your email address first. Check your inbox for the verification link.'
+      case 'auth/network-request-failed':
+        return 'You appear to be offline. Check your connection and try again.'
+      default:
+        return 'We could not sign you in. Please try again.'
+    }
+  }
 
   // Wait until Firebase finishes checking authentication.
   if (loading) {
@@ -31,15 +55,42 @@ export default function Login() {
     event.preventDefault()
 
     setError('')
+    setResetMessage('')
     setSubmitting(true)
 
     try {
       await login(email, password)
       navigate('/dashboard', { replace: true })
     } catch (loginError) {
-      setError(loginError.message)
+      setError(getLoginErrorMessage(loginError))
     } finally {
       setSubmitting(false)
+    }
+  }
+
+  const handlePasswordReset = async () => {
+    setError('')
+    setResetMessage('')
+
+    if (!email.trim()) {
+      setError('Enter your email address first.')
+      return
+    }
+
+    setResetting(true)
+    try {
+      await resetPassword(email)
+      setResetMessage('Password reset instructions have been sent to your email.')
+    } catch (resetError) {
+      setError(
+        resetError.code === 'auth/invalid-email'
+          ? 'Enter a valid email address.'
+          : resetError.code === 'auth/network-request-failed'
+            ? 'You appear to be offline. Check your connection and try again.'
+            : 'We could not send the reset email. Please try again.'
+      )
+    } finally {
+      setResetting(false)
     }
   }
 
@@ -76,6 +127,15 @@ export default function Login() {
             </p>
           )}
 
+          {resetMessage && (
+            <p
+              role="status"
+              className="mt-5 rounded-xl bg-sage/40 p-3 text-sm text-forest"
+            >
+              {resetMessage}
+            </p>
+          )}
+
           <label className="field-label mt-6">
             Email address
 
@@ -92,15 +152,34 @@ export default function Login() {
           <label className="field-label mt-5">
             Password
 
-            <input
-              className="form-input"
-              type="password"
-              autoComplete="current-password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              required
-            />
+            <div className="relative">
+              <input
+                className="form-input pr-12"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="current-password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                required
+              />
+              <button
+                type="button"
+                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-ink/55 hover:text-forest"
+                onClick={() => setShowPassword((visible) => !visible)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
           </label>
+
+          <button
+            type="button"
+            className="mt-3 text-sm font-semibold text-forest hover:underline"
+            onClick={handlePasswordReset}
+            disabled={resetting}
+          >
+            {resetting ? 'Sending reset email…' : 'Forgot your password?'}
+          </button>
 
           <button
             type="submit"

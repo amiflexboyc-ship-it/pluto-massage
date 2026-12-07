@@ -39,11 +39,19 @@ export default function Register() {
       console.error("Registration Error Code:", registrationError.code);
       console.error("Registration Error Message:", registrationError.message);
       console.error("Full Registration Error:", registrationError);
-    }
-    if (registrationError.code === "auth/email-already-in-use") {
-      setError("This email already has an account. Please log in instead.");
-    } else {
-      setError(registrationError.message);
+      if (registrationError.code === "auth/email-already-in-use") {
+        setError("This email already has an account. Please log in instead.");
+      } else if (registrationError.code === "auth/invalid-email") {
+        setError("Enter a valid email address.");
+      } else if (registrationError.code === "auth/weak-password") {
+        setError("Choose a stronger password with at least 6 characters.");
+      } else if (registrationError.code === "auth/network-request-failed") {
+        setError("You appear to be offline. Check your connection and try again.");
+      } else {
+        setError("We could not create your account. Please try again.");
+      }
+    } finally {
+      setSubmitting(false);
     }
   };
 
