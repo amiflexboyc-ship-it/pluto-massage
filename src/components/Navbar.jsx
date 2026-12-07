@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { LogOut, Menu, X } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 
@@ -12,18 +12,28 @@ const links = [
 
 export default function Navbar() {
   const { user, logout } = useAuth()
+  const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
   const [logoutError, setLogoutError] = useState('')
+  const [loggingOut, setLoggingOut] = useState(false)
 
   const closeMenu = () => setMenuOpen(false)
 
   const handleLogout = async () => {
+    if (loggingOut) return
+
     setLogoutError('')
+    setLoggingOut(true)
     try {
       await logout()
       closeMenu()
+      navigate('/login', { replace: true })
     } catch (error) {
-      setLogoutError(error.message)
+      setLogoutError(
+        error instanceof Error ? error.message : 'Unable to sign out. Please try again.'
+      )
+    } finally {
+      setLoggingOut(false)
     }
   }
 
@@ -60,8 +70,13 @@ export default function Navbar() {
             Book a session
           </Link>
           {user && (
-            <button type="button" className="inline-flex items-center gap-2 text-sm text-ink/55 hover:text-forest" onClick={handleLogout}>
-              <LogOut size={15} /> Sign out
+            <button
+              type="button"
+              className="inline-flex items-center gap-2 text-sm text-ink/55 hover:text-forest disabled:cursor-wait disabled:opacity-60"
+              onClick={handleLogout}
+              disabled={loggingOut}
+            >
+              <LogOut size={15} /> {loggingOut ? 'Signing out...' : 'Sign out'}
             </button>
           )}
         </div>
@@ -100,8 +115,13 @@ export default function Navbar() {
                 <Link to="/dashboard" onClick={closeMenu} className="rounded-xl px-3 py-3 text-sm font-medium text-ink/70">
                   My account
                 </Link>
-                <button type="button" onClick={handleLogout} className="flex items-center gap-2 rounded-xl px-3 py-3 text-left text-sm font-medium text-ink/70">
-                  <LogOut size={16} /> Sign out
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="flex items-center gap-2 rounded-xl px-3 py-3 text-left text-sm font-medium text-ink/70 disabled:cursor-wait disabled:opacity-60"
+                  disabled={loggingOut}
+                >
+                  <LogOut size={16} /> {loggingOut ? 'Signing out...' : 'Sign out'}
                 </button>
               </>
             ) : (

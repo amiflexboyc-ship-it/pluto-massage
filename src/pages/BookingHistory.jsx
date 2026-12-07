@@ -1,44 +1,60 @@
-import { CalendarDays } from 'lucide-react'
+import { ArrowRight, CalendarDays } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import useBookings from '../hooks/useBookings'
+import BookingCard from '../components/BookingCard'
+import { getLocalDateKey } from '../lib/bookingUtils'
 
 export default function BookingHistory() {
   const { user } = useAuth()
   const { bookings, loading, error } = useBookings(user.uid)
-  const today = new Date().toISOString().slice(0, 10)
-  const history = bookings.filter((booking) => booking.date < today)
+  const today = getLocalDateKey()
+  const history = bookings
+    .filter((booking) => booking.date < today)
+    .sort((a, b) => b.date.localeCompare(a.date))
 
   return (
-    <div>
+    <div className="min-w-0">
       <p className="eyebrow">Your past appointments</p>
       <h1 className="section-heading mt-2">Booking history</h1>
-      <p className="mt-3 text-ink/65">A private record of your previous Pluto sessions.</p>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm leading-6 text-ink/65 sm:text-base">A private record of your previous Pluto sessions.</p>
+        {!loading && history.length > 0 && (
+          <span className="rounded-full bg-sage/50 px-3 py-1.5 text-xs font-semibold text-forest">
+            {history.length} {history.length === 1 ? 'appointment' : 'appointments'}
+          </span>
+        )}
+      </div>
 
-      {error && <p role="alert" className="mt-7 rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p>}
+      {error && <p role="alert" className="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{error}</p>}
       {loading ? (
-        <p className="mt-8 text-sm text-ink/60">Loading your booking history…</p>
+        <div role="status" className="mt-6 flex items-center gap-3 rounded-2xl border border-forest/10 bg-white p-5 text-sm text-ink/60">
+          <span className="h-5 w-5 animate-spin rounded-full border-2 border-forest/20 border-t-forest" />
+          Loading your booking history…
+        </div>
       ) : history.length === 0 ? (
-        <div className="mt-8 rounded-2xl bg-white p-8 text-center ring-1 ring-forest/5">
-          <CalendarDays className="mx-auto text-forest" size={30} />
-          <h2 className="mt-4 font-display text-2xl text-forest">Your history starts here</h2>
-          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-ink/60">Completed appointment requests will appear here after their session date.</p>
-          <Link to="/booking" className="button button-dark mt-6">Book a session</Link>
+        <div className="mt-6 rounded-2xl border border-dashed border-forest/20 bg-white px-5 py-10 text-center sm:px-8 sm:py-12">
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-sage/45 text-forest">
+            <CalendarDays size={25} aria-hidden="true" />
+          </span>
+          <h2 className="mt-5 font-display text-2xl text-forest">Your history starts here</h2>
+          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-ink/60">
+            Past appointment requests will appear here after their session date.
+          </p>
+          <Link to="/booking" className="button button-dark mt-6 w-full justify-center sm:w-auto">
+            Book a session <ArrowRight size={16} aria-hidden="true" />
+          </Link>
         </div>
       ) : (
-        <div className="mt-8 space-y-4">
+        <div className="mt-6 space-y-3 sm:space-y-4">
           {history.map((booking) => (
-            <article key={booking.id} className="flex flex-col gap-4 rounded-2xl bg-white p-5 ring-1 ring-forest/5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-              <div>
-                <h2 className="font-display text-xl text-forest">{booking.service}</h2>
-                <p className="mt-1 text-sm text-ink/65">{booking.date} · {booking.time}</p>
-              </div>
-              <span className="w-fit rounded-full bg-sage/50 px-3 py-1.5 text-xs font-semibold capitalize text-forest">{booking.status || 'requested'}</span>
-            </article>
+            <BookingCard key={booking.id} booking={booking} />
           ))}
         </div>
       )}
-      <Link to="/dashboard/bookings" className="mt-7 inline-flex text-sm font-semibold text-forest underline underline-offset-4">View upcoming bookings</Link>
+      <Link to="/dashboard/bookings" className="mt-6 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-forest hover:underline">
+        View upcoming bookings <ArrowRight size={15} aria-hidden="true" />
+      </Link>
     </div>
   )
 }

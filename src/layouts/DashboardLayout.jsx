@@ -51,52 +51,62 @@ export default function DashboardLayout() {
   return (
     <div className="min-h-screen bg-cream">
       <header className="border-b border-forest/10 bg-white">
-        <div className="site-container flex h-20 items-center justify-between">
-          <Link to="/home" className="font-display text-2xl tracking-wide text-forest">
+        <div className="site-container flex min-h-[72px] items-center justify-between gap-3 py-3 sm:min-h-20 sm:gap-6">
+          <Link to="/home" className="shrink-0 font-display text-2xl tracking-wide text-forest sm:text-[1.7rem]">
             pluto<span className="text-sand">.</span>
           </Link>
 
-          <div className="flex items-center gap-4">
-            <span className="hidden text-sm text-ink/60 sm:block">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-4">
+            <span className="hidden max-w-48 truncate text-sm text-ink/60 sm:block">
               {user.displayName || user.email}
             </span>
 
             <button
               type="button"
-              className="button button-outline min-h-10 px-4 py-2 text-sm"
+              className="button button-outline min-h-10 shrink-0 px-3 py-2 text-xs sm:px-4 sm:text-sm"
               onClick={handleLogout}
               disabled={loggingOut}
             >
               <LogOut size={15} />
-              {loggingOut ? 'Signing out...' : 'Sign out'}
+              {loggingOut ? 'Signing out…' : 'Sign out'}
             </button>
           </div>
         </div>
       </header>
 
-      <div className="site-container grid gap-8 py-8 lg:grid-cols-[230px_1fr] lg:gap-12 lg:py-12">
-        <aside>
-          <nav aria-label="Account navigation" className="flex gap-2 overflow-x-auto lg:flex-col">
+      <div className="site-container grid min-w-0 gap-6 py-6 sm:py-8 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10 lg:py-10">
+        <aside className="min-w-0 lg:sticky lg:top-6 lg:self-start">
+          <nav
+            aria-label="Account navigation"
+            className="flex gap-1 overflow-x-auto rounded-2xl border border-forest/10 bg-white p-2 shadow-sm shadow-forest/[0.03] lg:flex-col lg:gap-1.5"
+          >
             {dashboardLinks.map(({ to, label, icon: Icon, end }) => (
               <NavLink
                 key={to}
                 to={to}
                 end={end}
                 className={({ isActive }) =>
-                  `flex shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition ${
+                  `flex min-h-11 shrink-0 items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors sm:gap-3 sm:px-4 ${
                     isActive
-                      ? 'bg-forest text-white'
+                      ? 'bg-forest text-white shadow-sm'
                       : 'text-ink/65 hover:bg-forest/5 hover:text-forest'
                   }`
                 }
               >
-                <Icon size={18} /> {label}
+                <Icon size={18} aria-hidden="true" /> {label}
               </NavLink>
             ))}
 
             {isAdmin && (
-              <NavLink to="/dashboard/admin">
-                <Shield size={18} /> Admin
+              <NavLink
+                to="/dashboard/admin"
+                className={({ isActive }) =>
+                  `flex min-h-11 shrink-0 items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors sm:gap-3 sm:px-4 ${
+                    isActive ? 'bg-forest text-white shadow-sm' : 'text-ink/65 hover:bg-forest/5 hover:text-forest'
+                  }`
+                }
+              >
+                <Shield size={18} aria-hidden="true" /> Admin
               </NavLink>
             )}
           </nav>

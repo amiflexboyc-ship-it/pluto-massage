@@ -125,7 +125,6 @@ export function AuthProvider({ children }) {
       displayName: cleanName,
     })
 
-    // Save customer information in Firestore.
     await setDoc(doc(db, 'users', credential.user.uid), {
       displayName: cleanName,
       email: cleanEmail,
@@ -185,6 +184,9 @@ export function AuthProvider({ children }) {
   const logout = useCallback(async () => {
     const { auth } = requireFirebase()
     await signOut(auth)
+    setUser(null)
+    setIsAdmin(false)
+    setAuthError('')
   }, [])
 
   // Update customer profile.
