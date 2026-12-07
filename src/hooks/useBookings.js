@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { collection, getDocs, query, where } from 'firebase/firestore'
-import { db } from '../lib/firebase'
+import { db, auth } from '../lib/firebase'
 
 export default function useBookings(userId) {
   const [bookings, setBookings] = useState([])
@@ -11,31 +11,75 @@ export default function useBookings(userId) {
     let active = true
 
     const loadBookings = async () => {
-      if (!db) {
-        setError('Firebase is not configured. Add your Firebase settings to .env to load bookings.')
+      if (!userId) {
+        setBookings([])
+        setLoading(false)
+        setError('')
+        return
+      }
+
+      if (!db || !auth) {
+        setError('Firebase is not configured correctly.')
         setLoading(false)
         return
       }
 
       try {
-        const bookingsQuery = query(collection(db, 'bookings'), where('uid', '==', userId))
-        const snapshot = await getDocs(bookingsQuery)
-        if (active) {
-          const records = snapshot.docs
-            .map((booking) => ({ id: booking.id, ...booking.data() }))
-            .sort((a, b) => (b.createdAt?.toMillis?.() ?? 0) - (a.createdAt?.toMillis?.() ?? 0))
-          setBookings(records)
-          setError('')
+        setLoading(true)
+        setError('')
+
+        const currentUser = auth.currentUser
+
+        if (!currentUser || currentUser.uid !== userId) {
+          throw new Error('Your session has expired. Please sign in again.')
         }
+
+        if (!currentUser.emailVerified) {
+          throw new Error('Please verify your email address before viewing bookings.')
+        }
+
+        // Refresh the token so Firestore receives the latest verification status.
+        await currentUser.getIdToken(true)
+
+        // Retrieve only bookings belonging to this customer.
+        const bookingsQuery = query(
+          collection(db, 'bookings'),
+          where('uid', '==', userId)
+        )
+
+        const snapshot = await getDocs(bookingsQuery)
+
+        if (!active) return
+
+        const records = snapshot.docs.map((booking) => ({
+          id: booking.id,
+          ...booking.data(),
+        }))
+
+        records.sort((a, b) => {
+          const dateA = a.createdAt?.toMillis?.() || 0
+          const dateB = b.createdAt?.toMillis?.() || 0
+
+          return dateB - dateA
+        })
+
+        setBookings(records)
+        setError('')
+
       } catch (loadError) {
-        if (active) setError(loadError.message)
+        console.error('Booking loading error:', loadError)
+
+        if (active) {
+          setBookings([])
+          setError(loadError.message || 'Unable to load your bookings.')
+        }
       } finally {
-        if (active) setLoading(false)
+        if (active) {
+          setLoading(false)
+        }
       }
     }
 
-    setLoading(true)
-    setError('')
     loadBookings()
 
     return () => {
